@@ -1,0 +1,26 @@
+services:
+  webcam_c922:
+    container_name: webcam_c922
+    build: .
+    image: kiro/ros:jazzy-webcam
+    pull_policy: never
+    tty: true
+    restart: unless-stopped
+    network_mode: host
+    ipc: host
+    pid: host
+    environment:
+      - DISPLAY=${DISPLAY:-:0}  
+      - QT_X11_NO_MITSHM=1
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - ROS_DOMAIN_ID=0
+      - CYCLONEDDS_URI=file:///root/cyclonedds.xml
+    volumes:
+      - /dev:/dev
+      - /dev/shm:/dev/shm
+      - ./workspace:/workspace
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - /tmp/.docker.xauth:/tmp/.docker.xauth:rw
+      - /home/nvidia/cyclonedds.xml:/root/cyclonedds.xml:ro
+    privileged: true
+    command: bash -c "sleep 10 && source /opt/ros/jazzy/setup.bash && cd /workspace && ros2 launch webcams.launch.py"
